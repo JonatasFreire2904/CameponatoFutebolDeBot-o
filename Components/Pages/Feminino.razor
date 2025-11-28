@@ -1,0 +1,223 @@
+@page "/Feminino"
+@inject ChampionshipService ChampionshipService
+@rendermode InteractiveServer
+
+<PageTitle>Futebol de Botão - Feminino</PageTitle>
+
+<div class="container-fluid mt-4">
+    <div class="text-center mb-4">
+        <img src="images/mascot.png" alt="Mascote" style="max-height: 150px; border-radius: 50%;" class="img-fluid mb-2" />
+        <h1 class="display-5 fw-bold text-primary">Futebol de Botão Champions - Feminino</h1>
+    </div>
+
+    <!-- CLASSIFICAÇÃO -->
+    <div class="row mb-5">
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white text-center py-2">
+                    <h4 class="mb-0">Equipe 1</h4>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0 text-center table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-start ps-3">Time</th>
+                                    <th>P</th>
+                                    <th>V</th>
+                                    <th>E</th>
+                                    <th>D</th>
+                                    <th>GP</th>
+                                    <th>GC</th>
+                                    <th>SG</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var team in Group1)
+                                {
+                                    <tr>
+                                        <td class="text-start ps-3 fw-bold">@team.Name</td>
+                                        <td class="fw-bold text-primary">@team.Points</td>
+                                        <td>@team.Wins</td>
+                                        <td>@team.Draws</td>
+                                        <td>@team.Losses</td>
+                                        <td>@team.GoalsFor</td>
+                                        <td>@team.GoalsAgainst</td>
+                                        <td>@team.GoalDifference</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white text-center py-2">
+                    <h4 class="mb-0">Equipe 2</h4>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0 text-center table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-start ps-3">Time</th>
+                                    <th>P</th>
+                                    <th>V</th>
+                                    <th>E</th>
+                                    <th>D</th>
+                                    <th>GP</th>
+                                    <th>GC</th>
+                                    <th>SG</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var team in Group2)
+                                {
+                                    <tr>
+                                        <td class="text-start ps-3 fw-bold">@team.Name</td>
+                                        <td class="fw-bold text-success">@team.Points</td>
+                                        <td>@team.Wins</td>
+                                        <td>@team.Draws</td>
+                                        <td>@team.Losses</td>
+                                        <td>@team.GoalsFor</td>
+                                        <td>@team.GoalsAgainst</td>
+                                        <td>@team.GoalDifference</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JOGOS -->
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-3 fw-bold">Tabela de Jogos</h2>
+            
+            @if (MatchList == null)
+            {
+                <p class="text-center">Carregando jogos...</p>
+            }
+            else
+            {
+                var femaleMatches = MatchList.Where(m => 
+                    (m.HomeTeam?.Group == 3 || m.HomeTeam?.Group == 4) &&
+                    (m.AwayTeam?.Group == 3 || m.AwayTeam?.Group == 4)).ToList();
+                    
+                @foreach (var group in femaleMatches.GroupBy(m => m.Date))
+                {
+                    <div class="card mb-3 shadow-sm border-0">
+                        <div class="card-header bg-dark text-white py-2">
+                            <h6 class="mb-0">@group.Key.ToString("dd/MM/yyyy") - @group.Key.ToString("dddd", new System.Globalization.CultureInfo("pt-BR"))</h6>
+                        </div>
+                        <div class="card-body p-2">
+                            <div class="row">
+                                @foreach (var match in group)
+                                {
+                                    <div class="col-md-6 col-lg-3 mb-2">
+                                        <div class="border rounded p-2 h-100">
+                                            <div class="text-center small mb-2">
+                                                <strong>@match.HomeTeam?.Name</strong> vs <strong>@match.AwayTeam?.Name</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-center align-items-center gap-2">
+                                                <input type="number" class="form-control form-control-sm text-center" 
+                                                       style="width: 60px;" 
+                                                       @bind-value="match.HomeScore" />
+                                                <span class="fw-bold">X</span>
+                                                <input type="number" class="form-control form-control-sm text-center" 
+                                                       style="width: 60px;" 
+                                                       @bind-value="match.AwayScore" />
+                                            </div>
+                                            <div class="text-center mt-2">
+                                                <button class="btn btn-primary btn-sm px-3" @onclick="@(() => SaveMatch(match))">
+                                                    Salvar
+                                                </button>
+                                            </div>
+                                            @if (!string.IsNullOrEmpty(match.Phase) && match.Phase != "Group")
+                                            {
+                                                <div class="text-center mt-1">
+                                                    <span class="badge bg-warning text-dark">@match.Phase</span>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+    
+    <div class="text-center mt-3 mb-5">
+        <button class="btn btn-warning btn-sm" @onclick="ResetData">Zerar Pontuação (Manter Times/Jogos)</button>
+    </div>
+</div>
+
+@code {
+    private List<Team> Group1 = new();
+    private List<Team> Group2 = new();
+    private List<Match> MatchList = new();
+    private bool _initialized = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!_initialized)
+        {
+            _initialized = true;
+            await ChampionshipService.EnsureDatabaseCreatedAsync();
+        }
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        Group1 = await ChampionshipService.GetStandingsAsync(3);
+        Group2 = await ChampionshipService.GetStandingsAsync(4);
+        
+        // Update playoff bracket based on current standings
+        await ChampionshipService.UpdatePlayoffBracketFemininoAsync();
+        
+        MatchList = await ChampionshipService.GetMatchesAsync();
+        StateHasChanged();
+    }
+
+    private async Task SaveMatch(Match match)
+    {
+        Console.WriteLine($"Botão Salvar clicado para o jogo {match.Id}. Placar: {match.HomeScore} x {match.AwayScore}");
+        try
+        {
+            if (match.HomeScore.HasValue && match.AwayScore.HasValue)
+            {
+                await ChampionshipService.UpdateMatchScoreAsync(match.Id, match.HomeScore.Value, match.AwayScore.Value);
+                // Recarrega os dados para atualizar a tabela
+                await InvokeAsync(async () =>
+                {
+                    await LoadData();
+                    StateHasChanged();
+                });
+            }
+            else
+            {
+                Console.WriteLine("Placar incompleto.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erro ao salvar partida: {ex.Message}");
+        }
+    }
+    
+    private async Task ResetData()
+    {
+        await ChampionshipService.ClearAllScoresAsync();
+        await LoadData();
+    }
+}

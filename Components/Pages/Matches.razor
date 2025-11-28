@@ -1,0 +1,95 @@
+@page "/matches"
+@inject ChampionshipService ChampionshipService
+@rendermode InteractiveServer
+
+<PageTitle>Jogos - Futebol de Botão</PageTitle>
+
+<div class="container mt-4">
+    <h1 class="text-center mb-4 display-5 fw-bold">Tabela de Jogos</h1>
+
+    @if (MatchList == null)
+    {
+        <p class="text-center">Carregando jogos...</p>
+    }
+    else
+    {
+        @foreach (var group in MatchList.GroupBy(m => m.Date))
+        {
+            <div class="card mb-4 shadow-sm border-0">
+                <div class="card-header bg-dark text-white py-2">
+                    <h5 class="mb-0">@group.Key.ToString("dd/MM/yyyy") - @group.Key.ToString("dddd", new System.Globalization.CultureInfo("pt-BR"))</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        @foreach (var match in group)
+                        {
+                            <div class="list-group-item py-3">
+                                <div class="row align-items-center text-center">
+                                    <div class="col-md-4 text-md-end mb-2 mb-md-0">
+                                        <span class="fw-bold fs-5">@match.HomeTeam?.Name</span>
+                                    </div>
+                                    <div class="col-md-4 mb-2 mb-md-0">
+                                        <div class="d-flex justify-content-center align-items-center gap-2">
+                                            <input type="number" class="form-control text-center fw-bold fs-5" 
+                                                   style="width: 70px;" 
+                                                   value="@match.HomeScore" 
+                                                   @onchange="@(e => UpdateScore(match, int.Parse(e.Value?.ToString() ?? "0"), match.AwayScore ?? 0))" />
+                                            <span class="fw-bold text-muted">X</span>
+                                            <input type="number" class="form-control text-center fw-bold fs-5" 
+                                                   style="width: 70px;" 
+                                                   value="@match.AwayScore" 
+                                                   @onchange="@(e => UpdateScore(match, match.HomeScore ?? 0, int.Parse(e.Value?.ToString() ?? "0")))" />
+                                        </div>
+                                        <div class="mt-2">
+                                            <button class="btn btn-primary btn-sm px-4 rounded-pill" @onclick="@(() => SaveMatch(match))">
+                                                Salvar
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 text-md-start">
+                                        <span class="fw-bold fs-5">@match.AwayTeam?.Name</span>
+                                    </div>
+                                </div>
+                                @if (!string.IsNullOrEmpty(match.Phase) && match.Phase != "Group")
+                                {
+                                    <div class="text-center mt-2">
+                                        <span class="badge bg-warning text-dark">@match.Phase</span>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private List<Match> MatchList = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadMatches();
+    }
+
+    private async Task LoadMatches()
+    {
+        MatchList = await ChampionshipService.GetMatchesAsync();
+    }
+
+    private void UpdateScore(Match match, int homeScore, int awayScore)
+    {
+        match.HomeScore = homeScore;
+        match.AwayScore = awayScore;
+    }
+
+    private async Task SaveMatch(Match match)
+    {
+        if (match.HomeScore.HasValue && match.AwayScore.HasValue)
+        {
+            await ChampionshipService.UpdateMatchScoreAsync(match.Id, match.HomeScore.Value, match.AwayScore.Value);
+            // Optional: Show a toast or notification
+        }
+    }
+}
